@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0F2137">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CalcSite PM">
+<meta name="description" content="Project management system for the Financial Calculator Website">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CalcSite PM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F2137;
+  --navy-mid: #1B3A5C;
+  --navy-light: #2A5180;
+  --teal: #0F7173;
+  --teal-light: #1A9EA1;
+  --teal-pale: #E6F4F5;
+  --amber: #E8A838;
+  --amber-pale: #FDF6E7;
+  --coral: #E05A3A;
+  --green: #2E9E6B;
+  --green-pale: #E8F7F0;
+  --surface: #F8F9FB;
+  --white: #FFFFFF;
+  --border: rgba(15,33,55,0.1);
+  --border-mid: rgba(15,33,55,0.2);
+  --text-primary: #0F2137;
+  --text-secondary: #4A6280;
+  --text-muted: #7A90A8;
+  --shadow-sm: 0 1px 4px rgba(15,33,55,0.08);
+  --shadow-md: 0 4px 16px rgba(15,33,55,0.12);
+  --shadow-lg: 0 8px 32px rgba(15,33,55,0.16);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --font-serif: 'DM Serif Display', serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --nav-h: 60px;
+  --sidebar-w: 260px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;height:100%}
+body{font-family:var(--font-sans);background:var(--surface);color:var(--text-primary);min-height:100%;overflow-x:hidden}
+button{font-family:var(--font-sans);cursor:pointer;border:none;background:none}
+input,textarea,select{font-family:var(--font-sans)}
+
+/* ── LAYOUT ─────────────────────────────────── */
+#app{display:flex;flex-direction:column;min-height:100vh}
+#topbar{
+  height:var(--nav-h);background:var(--navy);display:flex;align-items:center;
+  padding:0 1.25rem;gap:1rem;position:sticky;top:0;z-index:100;
+  border-bottom:1px solid rgba(255,255,255,0.06)
+}
+#topbar .logo{font-family:var(--font-serif);color:#fff;font-size:1.15rem;letter-spacing:.01em;white-space:nowrap}
+#topbar .logo span{color:var(--amber)}
+#topbar-right{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+#menu-toggle{display:none;color:#fff;padding:.4rem;font-size:1.4rem;line-height:1;background:none;border:none}
+#body-wrap{display:flex;flex:1;overflow:hidden}
+#sidebar{
+  width:var(--sidebar-w);background:var(--navy);min-height:calc(100vh - var(--nav-h));
+  padding:1.5rem 1rem;display:flex;flex-direction:column;gap:.25rem;flex-shrink:0;
+  position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow-y:auto
+}
+#main{flex:1;padding:1.75rem 1.5rem;overflow-y:auto;min-width:0}
+.nav-item{
+  display:flex;align-items:center;gap:.7rem;padding:.6rem .85rem;border-radius:var(--radius-md);
+  color:rgba(255,255,255,.65);font-size:.875rem;font-weight:500;cursor:pointer;transition:all .15s;
+  border:none;background:none;width:100%;text-align:left
+}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.12)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;opacity:.8}
+.nav-section-label{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.85rem .85rem .4rem;font-weight:600}
+#sidebar-footer{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08)}
+
+/* ── VIEWS ─────────────────────────────────── */
+.view{display:none}
+.view.active{display:block}
+
+/* ── PAGE HEADERS ───────────────────────────── */
+.page-header{margin-bottom:1.75rem}
+.page-title{font-family:var(--font-serif);font-size:1.75rem;color:var(--navy);line-height:1.2}
+.page-subtitle{font-size:.875rem;color:var(--text-secondary);margin-top:.35rem}
+
+/* ── CARDS ──────────────────────────────────── */
+.card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.25rem 1.5rem;box-shadow:var(--shadow-sm)}
+.card-sm{padding:.9rem 1.1rem}
+
+/* ── STAT CARDS ─────────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin-bottom:1.75rem}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;box-shadow:var(--shadow-sm)}
+.stat-label{font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.4rem}
+.stat-value{font-size:1.6rem;font-weight:600;color:var(--navy);line-height:1}
+.stat-sub{font-size:.78rem;color:var(--text-secondary);margin-top:.3rem}
+.stat-card.accent-teal{border-left:3px solid var(--teal)}
+.stat-card.accent-amber{border-left:3px solid var(--amber)}
+.stat-card.accent-green{border-left:3px solid var(--green)}
+.stat-card.accent-coral{border-left:3px solid var(--coral)}
+
+/* ── BADGES ─────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .65rem;border-radius:999px;font-size:.72rem;font-weight:600;letter-spacing:.02em}
+.badge-todo{background:#F1EEF9;color:#5C3DC7}
+.badge-doing{background:#FEF3D9;color:#9B6100}
+.badge-done{background:var(--green-pale);color:#196044}
+.badge-blocked{background:#FDECEA;color:#A3250D}
+.badge-phase1{background:#EEF2FF;color:#3730A3}
+.badge-phase2{background:#FDF4FF;color:#7E22CE}
+.badge-phase3{background:#FFF7ED;color:#C2410C}
+.badge-phase4{background:#F0FDF4;color:#166534}
+
+/* ── PRIORITY ───────────────────────────────── */
+.priority-high{color:var(--coral);font-weight:600}
+.priority-med{color:var(--amber);font-weight:600}
+.priority-low{color:var(--green);font-weight:600}
+
+/* ── PROGRESS ───────────────────────────────── */
+.progress-bar{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:.5rem}
+.progress-fill{height:100%;background:var(--teal);border-radius:999px;transition:width .4s ease}
+.progress-fill.amber{background:var(--amber)}
+.progress-fill.green{background:var(--green)}
+
+/* ── PHASE TIMELINE ─────────────────────────── */
+.phases-grid{display:grid;gap:1rem}
+.phase-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.phase-header{padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;cursor:pointer}
+.phase-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.phase-name{font-weight:600;font-size:.95rem;flex:1}
+.phase-months{font-size:.8rem;color:var(--text-muted)}
+.phase-chevron{color:var(--text-muted);transition:transform .2s}
+.phase-card.expanded .phase-chevron{transform:rotate(180deg)}
+.phase-body{display:none;padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+.phase-card.expanded .phase-body{display:block}
+.phase-weeks{display:flex;flex-direction:column;gap:.6rem;margin-top:.9rem}
+.week-item{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem .85rem;background:var(--surface);border-radius:var(--radius-sm);font-size:.85rem}
+.week-label{font-weight:600;color:var(--text-secondary);white-space:nowrap;min-width:56px;font-size:.78rem;padding-top:.05rem}
+.week-text{color:var(--text-primary);line-height:1.5}
+.kpi-bar{margin-top:1rem;padding:.75rem 1rem;background:var(--teal-pale);border-radius:var(--radius-md);border-left:3px solid var(--teal)}
+.kpi-label{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-bottom:.35rem}
+.kpi-text{font-size:.82rem;color:var(--navy);line-height:1.6}
+
+/* ── KANBAN ─────────────────────────────────── */
+.kanban-controls{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.kanban-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;align-items:start}
+.kanban-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.85rem}
+.kanban-col-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.85rem;padding:.1rem .1rem .7rem;border-bottom:1px solid var(--border)}
+.kanban-col-title{font-weight:600;font-size:.85rem}
+.kanban-col-count{background:var(--border);color:var(--text-secondary);border-radius:999px;padding:.1rem .55rem;font-size:.75rem;font-weight:600;margin-left:auto}
+.task-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:.85rem;margin-bottom:.6rem;cursor:pointer;transition:box-shadow .15s,transform .15s;box-shadow:var(--shadow-sm)}
+.task-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.task-card:last-child{margin-bottom:0}
+.task-card-title{font-size:.85rem;font-weight:500;color:var(--navy);line-height:1.45;margin-bottom:.5rem}
+.task-card-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.task-card-phase{font-size:.7rem;color:var(--text-muted);font-weight:500}
+.add-task-btn{width:100%;padding:.5rem;border:1.5px dashed var(--border-mid);border-radius:var(--radius-md);color:var(--text-muted);font-size:.82rem;font-weight:500;cursor:pointer;transition:all .15s;background:none;display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.5rem}
+.add-task-btn:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-pale)}
+
+/* ── TASK DETAIL MODAL ──────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,33,55,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:1.5rem 1rem;overflow-y:auto}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:560px;box-shadow:var(--shadow-lg);padding:1.5rem;margin:auto}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+.modal-title{font-family:var(--font-serif);font-size:1.3rem;color:var(--navy);line-height:1.3}
+.modal-close{padding:.3rem;color:var(--text-muted);font-size:1.4rem;line-height:1;flex-shrink:0}
+.modal-close:hover{color:var(--coral)}
+.modal-section{margin-bottom:1rem}
+.modal-label{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.4rem}
+.modal-value{font-size:.9rem;color:var(--text-primary);line-height:1.6}
+.modal-footer{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+.btn{padding:.55rem 1.1rem;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s;border:none;font-family:var(--font-sans)}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-light)}
+.btn-danger{background:#FDECEA;color:var(--coral)}
+.btn-danger:hover{background:var(--coral);color:#fff}
+.btn-ghost{background:var(--surface);color:var(--text-secondary);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border-mid);color:var(--navy)}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:.78rem;font-weight:600;color:var(--text-secondary);margin-bottom:.4rem}
+.form-input{width:100%;padding:.55rem .8rem;border:1px solid var(--border-mid);border-radius:var(--radius-sm);font-size:.875rem;color:var(--text-primary);background:var(--white);outline:none;font-family:var(--font-sans)}
+.form-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,113,115,.12)}
+.form-select{width:100%;padding:.55rem .8rem;border:1px solid var(--border-mid);border-radius:var(--radius-sm);font-size:.875rem;color:var(--text-primary);background:var(--white);outline:none;font-family:var(--font-sans);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A6280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;padding-right:2rem}
+.form-select:focus{border-color:var(--teal)}
+textarea.form-input{min-height:80px;resize:vertical}
+
+/* ── REVENUE TRACKER ─────────────────────────── */
+.revenue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem}
+.month-row{display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:.5rem;transition:box-shadow .15s}
+.month-row:hover{box-shadow:var(--shadow-sm)}
+.month-name{font-weight:600;font-size:.85rem;min-width:60px;color:var(--navy)}
+.month-pgv{font-size:.78rem;color:var(--text-muted);min-width:100px}
+.month-rev{font-weight:600;font-size:.9rem;color:var(--teal);margin-left:auto}
+.month-bar-wrap{flex:1;min-width:80px}
+
+/* ── CHECKLIST ──────────────────────────────── */
+.checklist{display:flex;flex-direction:column;gap:.4rem}
+.check-item{display:flex;align-items:flex-start;gap:.7rem;padding:.55rem .7rem;border-radius:var(--radius-sm);transition:background .12s;cursor:pointer}
+.check-item:hover{background:var(--surface)}
+.check-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal);margin-top:.1rem;flex-shrink:0;cursor:pointer}
+.check-item label{font-size:.875rem;color:var(--text-primary);cursor:pointer;line-height:1.5}
+.check-item.checked label{text-decoration:line-through;color:var(--text-muted)}
+
+/* ── UTILITIES ──────────────────────────────── */
+.flex{display:flex}.items-center{align-items:center}.gap-sm{gap:.5rem}.gap-md{gap:.85rem}.ml-auto{margin-left:auto}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.mt-sm{margin-top:.6rem}.mt-md{margin-top:1rem}.mt-lg{margin-top:1.5rem}
+.mb-sm{margin-bottom:.6rem}.mb-md{margin-bottom:1rem}
+.text-sm{font-size:.82rem}.text-xs{font-size:.75rem}
+.text-muted{color:var(--text-muted)}.text-secondary{color:var(--text-secondary)}
+.fw-600{font-weight:600}
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text-muted)}
+.empty-state-icon{font-size:2rem;margin-bottom:.75rem;opacity:.4}
+.empty-state p{font-size:.9rem}
+.pill{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;font-weight:600}
+.filter-btn{padding:.4rem .9rem;border-radius:999px;font-size:.8rem;font-weight:500;border:1px solid var(--border-mid);color:var(--text-secondary);background:var(--white);cursor:pointer;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search-input{padding:.45rem .85rem;border:1px solid var(--border-mid);border-radius:999px;font-size:.85rem;outline:none;width:200px;font-family:var(--font-sans);color:var(--text-primary);background:var(--white)}
+.search-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,113,115,.1)}
+.tooltip{position:relative}
+.export-btn{padding:.5rem 1rem;background:var(--amber-pale);border:1px solid var(--amber);color:#9B6100;border-radius:var(--radius-sm);font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.4rem;transition:all .15s}
+.export-btn:hover{background:var(--amber);color:#fff}
+
+/* ── MOBILE ──────────────────────────────────── */
+@media(max-width:768px){
+  :root{--sidebar-w:260px}
+  #menu-toggle{display:flex}
+  #sidebar{position:fixed;top:var(--nav-h);left:0;height:calc(100vh - var(--nav-h));z-index:90;transform:translateX(-100%);transition:transform .25s ease;min-height:unset}
+  #sidebar.open{transform:translateX(0)}
+  #sidebar-backdrop{display:none;position:fixed;inset:0;top:var(--nav-h);background:rgba(15,33,55,.5);z-index:89}
+  #sidebar-backdrop.open{display:block}
+  #main{padding:1.25rem .85rem}
+  .kanban-board{grid-template-columns:1fr}
+  .modal-overlay{padding:.75rem .5rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .page-title{font-size:1.4rem}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .kanban-controls{gap:.4rem}
+  .search-input{width:100%}
+}
+
+/* ── INSTALL BANNER ─────────────────────────── */
+#install-banner{background:var(--navy-mid);color:#fff;padding:.75rem 1.25rem;display:flex;align-items:center;gap:1rem;font-size:.85rem;justify-content:space-between;flex-wrap:wrap}
+#install-banner.hidden{display:none}
+#install-banner strong{font-weight:600}
+.install-actions{display:flex;gap:.6rem;flex-shrink:0}
+.install-yes{background:var(--amber);color:var(--navy);padding:.35rem .85rem;border-radius:var(--radius-sm);font-size:.82rem;font-weight:600;border:none;cursor:pointer}
+.install-no{background:transparent;color:rgba(255,255,255,.6);padding:.35rem .7rem;font-size:.82rem;border:none;cursor:pointer}
+
+/* ── SCROLLBAR ──────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:99px}
+
+/* ── TOAST ──────────────────────────────────── */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--navy);color:#fff;padding:.65rem 1.15rem;border-radius:var(--radius-md);font-size:.85rem;font-weight:500;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;max-width:280px}
+#toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- INSTALL BANNER -->
+  <div id="install-banner" class="hidden">
+    <span><strong>Install CalcSite PM</strong> — access offline on any device</span>
+    <div class="install-actions">
+      <button class="install-yes" id="install-yes-btn">Install App</button>
+      <button class="install-no" id="install-no-btn">Not now</button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <button id="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22" height="22"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="logo">CalcSite<span>.</span>PM</div>
+    <div id="topbar-right">
+      <button class="export-btn" onclick="exportData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <div id="body-wrap">
+    <!-- SIDEBAR BACKDROP (mobile) -->
+    <div id="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="roadmap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Phase Roadmap
+      </button>
+      <div class="nav-section-label">Tasks</div>
+      <button class="nav-item" data-view="kanban">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="19"/><rect x="10" y="3" width="5" height="13"/><rect x="17" y="3" width="5" height="17"/></svg>
+        Kanban Board
+      </button>
+      <button class="nav-item" data-view="checklist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Launch Checklist
+      </button>
+      <div class="nav-section-label">Finance</div>
+      <button class="nav-item" data-view="revenue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Revenue Tracker
+      </button>
+      <div id="sidebar-footer">
+        <button class="nav-item" onclick="resetData()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          Reset to Default
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main id="main">
+
+      <!-- DASHBOARD -->
+      <div id="view-dashboard" class="view active">
+        <div class="page-header">
+          <div class="page-title">Project Dashboard</div>
+          <div class="page-subtitle">Financial Calculator Website — 12-Month Launch Plan</div>
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="fw-600 mb-sm" style="font-size:.9rem">Phase Progress</div>
+              <div id="phase-progress-list"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="fw-600 mb-sm" style="font-size:.9rem">Recent Activity</div>
+              <div id="recent-tasks"></div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-md">
+          <div class="card">
+            <div class="fw-600 mb-sm" style="font-size:.9rem">Monthly Revenue Forecast</div>
+            <div id="mini-revenue"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROADMAP -->
+      <div id="view-roadmap" class="view">
+        <div class="page-header">
+          <div class="page-title">Phase Roadmap</div>
+          <div class="page-subtitle">12-month execution plan across 4 phases</div>
+        </div>
+        <div class="phases-grid" id="phases-grid"></div>
+      </div>
+
+      <!-- KANBAN -->
+      <div id="view-kanban" class="view">
+        <div class="page-header">
+          <div class="page-title">Kanban Board</div>
+          <div class="page-subtitle">Drag tasks through your workflow</div>
+        </div>
+        <div class="kanban-controls">
+          <input type="text" class="search-input" id="kanban-search" placeholder="Search tasks…">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="phase1">Phase 1</button>
+          <button class="filter-btn" data-filter="phase2">Phase 2</button>
+          <button class="filter-btn" data-filter="phase3">Phase 3</button>
+          <button class="filter-btn" data-filter="phase4">Phase 4</button>
+          <button class="btn btn-primary" style="margin-left:auto;padding:.45rem .9rem;font-size:.82rem" onclick="openAddTask()">+ Add Task</button>
+        </div>
+        <div class="kanban-board" id="kanban-board"></div>
+      </div>
+
+      <!-- CHECKLIST -->
+      <div id="view-checklist" class="view">
+        <div class="page-header">
+          <div class="page-title">Launch Checklist</div>
+          <div class="page-subtitle">Pre-launch quality gates — check off as you complete each item</div>
+        </div>
+        <div id="checklist-container"></div>
+      </div>
+
+      <!-- REVENUE TRACKER -->
+      <div id="view-revenue" class="view">
+        <div class="page-header">
+          <div class="page-title">Revenue Tracker</div>
+          <div class="page-subtitle">Monitor projections vs. actual monthly performance</div>
+        </div>
+        <div class="stats-grid" id="rev-stats-grid"></div>
+        <div class="card mt-md">
+          <div class="fw-600 mb-md" style="font-size:.9rem">Month-by-Month Projections</div>
+          <div id="revenue-table"></div>
+        </div>
+        <div class="card mt-md">
+          <div class="fw-600 mb-md" style="font-size:.9rem">Log Actual Revenue</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Month</label>
+              <select class="form-select" id="rev-month-sel"></select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Source</label>
+              <select class="form-select" id="rev-source-sel">
+                <option>Affiliate</option><option>Display Ads</option><option>Freemium</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Amount ($)</label>
+              <input type="number" class="form-input" id="rev-amount" placeholder="0.00" min="0">
+            </div>
+          </div>
+          <button class="btn btn-primary mt-md" onclick="logRevenue()">Log Revenue</button>
+        </div>
+        <div class="card mt-md" id="actual-log-card">
+          <div class="fw-600 mb-md" style="font-size:.9rem">Actual Revenue Log</div>
+          <div id="actual-log"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay hidden" id="task-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-task-title">Task Detail</div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay hidden" id="add-task-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Task</div>
+      <button class="modal-close" onclick="closeAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div>
+      <div class="form-group"><label class="form-label">Task Title *</label><input class="form-input" id="new-task-title" placeholder="e.g. Set up Cloudflare DNS"></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="new-task-desc" placeholder="Details, context, acceptance criteria…"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="form-group"><label class="form-label">Phase</label>
+          <select class="form-select" id="new-task-phase">
+            <option value="phase1">Phase 1 — Foundation</option>
+            <option value="phase2">Phase 2 — Growth</option>
+            <option value="phase3">Phase 3 — Monetization</option>
+            <option value="phase4">Phase 4 — Scale</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Priority</label>
+          <select class="form-select" id="new-task-priority">
+            <option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="new-task-status">
+          <option value="todo">To Do</option><option value="doing">In Progress</option><option value="done">Done</option><option value="blocked">Blocked</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Due Date</label><input type="date" class="form-input" id="new-task-due"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveNewTask()">Add Task</button>
+      <button class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════
+
+const DEFAULT_PHASES = [
+  {
+    id:"phase1",name:"Foundation",months:"Months 1–2",color:"#5B4FCF",
+    description:"Legal formation, tech stack setup, initial calculator builds, and site launch.",
+    weeks:[
+      {label:"Week 1",text:"File Washington LLC ($200). Reserve domain on Namecheap or Porkbun with WHOIS privacy. Set up Vercel or Netlify hosting. Connect Cloudflare for DNS & CDN."},
+      {label:"Week 2",text:"Obtain EIN from IRS (free, online). Open business bank account with Mercury or Relay. Apply for WA Business License ($19) via Department of Revenue."},
+      {label:"Wk 3–4",text:"Build reusable calculator component template in Next.js or Astro. Set up Google Search Console. Configure Plausible Analytics. Install email capture with ConvertKit or Beehiiv."},
+      {label:"Month 2",text:"Build & QA all 8–10 launch calculators plus companion 600-900 word articles. Apply for affiliate programs: ShareASale, CJ Affiliate, Impact.com, PartnerStack."},
+      {label:"Launch",text:"Go live. Submit XML sitemap to Google. Post in 2–3 communities: r/SaaS, BiggerPockets, Hacker News Show HN. Verify Search Console indexing."},
+    ],
+    kpi:"Site live with 8+ calculators published. 5+ affiliate programs approved. Google Search Console verified."
+  },
+  {
+    id:"phase2",name:"Growth",months:"Months 3–5",color:"#9333EA",
+    description:"SEO traction, first affiliate revenue, community seeding, and ad network setup.",
+    weeks:[
+      {label:"Month 3",text:"Apply for Google AdSense once 20+ pages exist. Publish 2 new calculators. Begin HARO/Connectively outreach for finance-topic backlinks. Post 2x/week in target communities."},
+      {label:"Month 4",text:"Monitor GSC for keyword impressions — optimize underperforming pages. Publish 2 new calculators. Refine affiliate link placement based on click data."},
+      {label:"Month 5",text:"First affiliate conversions expected. Set up email lead magnet ('Free Tax Calculator Cheat Sheet'). Produce first resource page outreach campaign targeting finance tool roundups."},
+    ],
+    kpi:"5,000+ monthly pageviews. 5+ affiliate conversions. 100+ email subscribers. Google AdSense approved."
+  },
+  {
+    id:"phase3",name:"Monetization",months:"Months 6–9",color:"#C2410C",
+    description:"Revenue optimization: upgrade ad network, launch freemium tier, run first research post.",
+    weeks:[
+      {label:"Month 6",text:"Apply for Ezoic once sessions reach 10,000/month (2–3x AdSense RPM). A/B test affiliate link placement on top 3 highest-traffic pages."},
+      {label:"Month 7",text:"Launch freemium tier via Lemon Squeezy: PDF export, saved calculation history at $9/month or $79/year. Supabase free tier for user data."},
+      {label:"Month 8",text:"Produce first data-driven research post using aggregate calculator outputs. Pitch to finance journalists and bloggers for citation backlinks."},
+      {label:"Month 9",text:"Full content audit. Refresh top 5 pages with updated data and keyword re-optimization. Add 3 new calculators in underserved sub-niches."},
+    ],
+    kpi:"$500–$1,000/month revenue. 20,000+ monthly pageviews. 20+ paying freemium subscribers."
+  },
+  {
+    id:"phase4",name:"Scale",months:"Months 10–12",color:"#166534",
+    description:"Path to Mediavine, expanded affiliate partnerships, direct sponsorships, and Year 2 planning.",
+    weeks:[
+      {label:"Month 10",text:"Assess Mediavine eligibility (50K sessions/month required). If eligible, migrate from Ezoic for $20–$50 finance RPM. Raptive (AdThrive) as alternative at 100K pageviews."},
+      {label:"Month 11",text:"Expand affiliate partnerships. Reach out to SaaS companies for direct sponsorship deals ($500–$2K/month). Explore calculator API access tier at $49–$199/month."},
+      {label:"Month 12",text:"File Washington Annual Report ($70). Conduct Year 1 financial review. Plan Year 2 calculator roadmap. Explore white-label calculator licensing to finance blogs."},
+    ],
+    kpi:"$1,500–$4,000/month revenue. 50,000+ monthly pageviews. 50+ paying subscribers. Mediavine or Raptive approved."
+  }
+];
+
+const DEFAULT_TASKS = [
+  // PHASE 1
+  {id:"t1",title:"File Washington LLC Certificate of Formation",desc:"File online via WA Secretary of State. Cost: $200. Processing: 2-5 business days online.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t2",title:"Obtain EIN from IRS",desc:"Free online application at IRS.gov. Needed for bank account, Stripe, and affiliate programs.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t3",title:"Open business bank account (Mercury or Relay)",desc:"Mercury recommended for API access. Requires EIN + LLC formation docs.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t4",title:"Register domain with WHOIS privacy",desc:"Use Namecheap or Porkbun. Enable WHOIS privacy protection. Budget: $10-15/year.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t5",title:"Set up Vercel/Netlify hosting + Cloudflare",desc:"Deploy Next.js or Astro project on Vercel free tier. Point DNS through Cloudflare for CDN, security, and IP privacy.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t6",title:"Apply for WA Business License",desc:"Apply via WA Dept. of Revenue. Cost: $19. Also registers for B&O tax.",phase:"phase1",status:"todo",priority:"med",due:""},
+  {id:"t7",title:"Build reusable calculator component",desc:"Design a single template that all 10 calculators will use. Include input fields, result display, disclaimer, FAQ schema, and affiliate CTA zone.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t8",title:"Build SaaS Churn Cost Calculator",desc:"Inputs: MRR, churn rate. Outputs: monthly revenue lost, annual impact, CLV impact. Companion article: 700 words.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t9",title:"Build LLC vs S-Corp Tax Savings Calculator",desc:"Inputs: net profit, state, filing status. Outputs: SE tax savings, break-even threshold. Affiliate: Collective, 1-800Accountant.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t10",title:"Build Real Estate Depreciation Estimator",desc:"Inputs: purchase price, land value, property type. Outputs: annual depreciation, tax shield. Companion article + Stessa affiliate.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t11",title:"Build 409A Valuation Rough Estimator",desc:"Very low KD (8). Inputs: ARR, growth rate, stage. Outputs: estimated range. Disclaimer prominent.",phase:"phase1",status:"todo",priority:"med",due:""},
+  {id:"t12",title:"Build Contractor vs Employee Cost Calculator",desc:"High affiliate potential: Deel, Rippling ($150-400/signup). Inputs: salary, benefits, overhead. Outputs: true cost delta.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t13",title:"Set up Google Search Console + sitemap",desc:"Verify ownership, submit sitemap.xml, monitor indexing status.",phase:"phase1",status:"todo",priority:"high",due:""},
+  {id:"t14",title:"Launch site & submit to Google",desc:"Go live. Submit sitemap. Post in r/SaaS, BiggerPockets forum, and Hacker News (Show HN).",phase:"phase1",status:"todo",priority:"high",due:""},
+  // PHASE 2
+  {id:"t15",title:"Apply for Google AdSense",desc:"Requires 20+ published pages, privacy policy, and terms page. Finance RPM: $3-$10.",phase:"phase2",status:"todo",priority:"high",due:""},
+  {id:"t16",title:"Publish FIRE Number Calculator",desc:"Tax-adjusted FIRE calculator. KD ~18. Affiliate: M1 Finance, Betterment, Fidelity ($50-100/account).",phase:"phase2",status:"todo",priority:"med",due:""},
+  {id:"t17",title:"Publish Cash-on-Cash Return Calculator",desc:"Highest search volume: 3,000-8,000/month. KD ~35. Target r/realestateinvesting community.",phase:"phase2",status:"todo",priority:"high",due:""},
+  {id:"t18",title:"Begin HARO/Connectively outreach",desc:"Respond to journalist queries on finance topics weekly. Goal: 5-10 quality backlinks by month 4.",phase:"phase2",status:"todo",priority:"med",due:""},
+  {id:"t19",title:"Community seeding campaign",desc:"Post 2x/week in relevant subreddits. Provide genuine value — never spam. Track referral traffic in Plausible.",phase:"phase2",status:"todo",priority:"med",due:""},
+  {id:"t20",title:"Set up email lead magnet",desc:"Create 'Financial Calculator Cheat Sheet' PDF. Offer via ConvertKit or Beehiiv popup. Goal: 100 subscribers by Month 5.",phase:"phase2",status:"todo",priority:"med",due:""},
+  {id:"t21",title:"Optimize top 3 pages based on GSC data",desc:"After 60+ days indexed: update title tags, add LSI keywords, improve internal linking on highest-impression pages.",phase:"phase2",status:"todo",priority:"high",due:""},
+  // PHASE 3
+  {id:"t22",title:"Apply for Ezoic (10K session milestone)",desc:"Ezoic Access Now has no minimum but full features unlock at 10K sessions. RPM target: $8-$20 for finance.",phase:"phase3",status:"todo",priority:"high",due:""},
+  {id:"t23",title:"A/B test affiliate link placement",desc:"Test sidebar vs inline vs CTA box placement on SaaS Churn, LLC vs S-Corp, and Contractor vs Employee pages.",phase:"phase3",status:"todo",priority:"high",due:""},
+  {id:"t24",title:"Launch freemium tier via Lemon Squeezy",desc:"Features: PDF export, saved history, multi-scenario comparison. Price: $9/month or $79/year. Integrate with Supabase.",phase:"phase3",status:"todo",priority:"high",due:""},
+  {id:"t25",title:"Produce first data-driven research post",desc:"Aggregate anonymous calculator outputs into insights post. Pitch to finance/startup media for citations and backlinks.",phase:"phase3",status:"todo",priority:"med",due:""},
+  {id:"t26",title:"Full content audit & refresh",desc:"Update all Month 1-2 articles with fresher data, improve keyword targeting, fix thin content, add new FAQ items.",phase:"phase3",status:"todo",priority:"med",due:""},
+  {id:"t27",title:"Build Cost-Per-Hire Calculator",desc:"Low KD (~12). Affiliate: Rippling, Gusto ($100-300/signup). Target HR directors at SMBs.",phase:"phase3",status:"todo",priority:"med",due:""},
+  {id:"t28",title:"Build Crypto Tax Liability Estimator",desc:"High KD (~high) but very high affiliate value: Koinly, TaxBit, CoinTracker ($30-80/signup). Community: r/CryptoCurrency.",phase:"phase3",status:"todo",priority:"low",due:""},
+  // PHASE 4
+  {id:"t29",title:"Assess Mediavine eligibility",desc:"Requires 50K sessions/month. Finance RPM: $20-$50. Alternative: Raptive (AdThrive) at 100K pageviews.",phase:"phase4",status:"todo",priority:"high",due:""},
+  {id:"t30",title:"Reach out for direct SaaS sponsorships",desc:"Target companies whose products appear in calculator affiliates: Rippling, Deel, Collective, Stessa. Pitch: sponsored calculator or banner placement.",phase:"phase4",status:"todo",priority:"med",due:""},
+  {id:"t31",title:"File Washington Annual Report",desc:"Due by anniversary month of LLC formation. Fee: $70. File online at WA Secretary of State.",phase:"phase4",status:"todo",priority:"high",due:""},
+  {id:"t32",title:"Year 1 financial review & tax prep",desc:"Compile all revenue records. Set aside for B&O tax (1.5% of gross). Hire CPA if affiliate income from any single payer exceeds $600 (1099-NEC).",phase:"phase4",status:"todo",priority:"high",due:""},
+  {id:"t33",title:"Plan Year 2 calculator roadmap",desc:"Identify 10+ new calculators based on GSC query data, community requests, and affiliate opportunity. Consider API monetization tier.",phase:"phase4",status:"todo",priority:"med",due:""},
+];
+
+const DEFAULT_CHECKLIST = [
+  {id:"c1",group:"Legal & Admin",text:"Washington LLC filed and approved",done:false},
+  {id:"c2",group:"Legal & Admin",text:"EIN obtained from IRS",done:false},
+  {id:"c3",group:"Legal & Admin",text:"Business bank account open",done:false},
+  {id:"c4",group:"Legal & Admin",text:"WA Business License obtained",done:false},
+  {id:"c5",group:"Legal & Admin",text:"Professional registered agent appointed (privacy)",done:false},
+  {id:"c6",group:"Tech Setup",text:"Domain registered with WHOIS privacy",done:false},
+  {id:"c7",group:"Tech Setup",text:"Cloudflare DNS configured",done:false},
+  {id:"c8",group:"Tech Setup",text:"Hosting deployed (Vercel or Netlify)",done:false},
+  {id:"c9",group:"Tech Setup",text:"Google Search Console verified",done:false},
+  {id:"c10",group:"Tech Setup",text:"Plausible Analytics installed",done:false},
+  {id:"c11",group:"Tech Setup",text:"Email list tool connected (ConvertKit/Beehiiv)",done:false},
+  {id:"c12",group:"Tech Setup",text:"Privacy policy, terms, and disclaimer pages published",done:false},
+  {id:"c13",group:"Per-Calculator Checklist",text:"Calculator logic tested across 10+ input scenarios",done:false},
+  {id:"c14",group:"Per-Calculator Checklist",text:"Companion article 600-900 words, original",done:false},
+  {id:"c15",group:"Per-Calculator Checklist",text:"Financial disclaimer visible on page",done:false},
+  {id:"c16",group:"Per-Calculator Checklist",text:"FAQ schema markup implemented (3-5 questions)",done:false},
+  {id:"c17",group:"Per-Calculator Checklist",text:"Primary keyword in H1, URL, meta, first paragraph",done:false},
+  {id:"c18",group:"Per-Calculator Checklist",text:"PageSpeed score > 85 (mobile + desktop)",done:false},
+  {id:"c19",group:"Per-Calculator Checklist",text:"Affiliate links disclosed (FTC requirement)",done:false},
+  {id:"c20",group:"Per-Calculator Checklist",text:"Internal links to 2+ related pages",done:false},
+  {id:"c21",group:"Launch",text:"8+ calculators published and QA'd",done:false},
+  {id:"c22",group:"Launch",text:"5+ affiliate programs approved",done:false},
+  {id:"c23",group:"Launch",text:"XML sitemap submitted to Google",done:false},
+  {id:"c24",group:"Launch",text:"Site posted in 2-3 relevant communities",done:false},
+  {id:"c25",group:"Launch",text:"Google AdSense application submitted",done:false},
+];
+
+const REVENUE_FORECAST = [
+  {month:"Month 1",pgv:"0–200",affiliate:[0,0],ads:[0,0],free:[0,0]},
+  {month:"Month 2",pgv:"200–500",affiliate:[0,0],ads:[0,0],free:[0,0]},
+  {month:"Month 3",pgv:"500–1,500",affiliate:[0,50],ads:[0,0],free:[0,0]},
+  {month:"Month 4",pgv:"1,500–4,000",affiliate:[50,200],ads:[5,30],free:[0,0]},
+  {month:"Month 5",pgv:"4,000–8,000",affiliate:[200,500],ads:[20,80],free:[0,0]},
+  {month:"Month 6",pgv:"8,000–15,000",affiliate:[300,700],ads:[80,200],free:[0,0]},
+  {month:"Month 7",pgv:"15,000–25,000",affiliate:[400,900],ads:[150,350],free:[50,100]},
+  {month:"Month 8",pgv:"25,000–35,000",affiliate:[500,1000],ads:[250,500],free:[100,200]},
+  {month:"Month 9",pgv:"30,000–45,000",affiliate:[600,1200],ads:[300,650],free:[150,300]},
+  {month:"Month 10",pgv:"40,000–55,000",affiliate:[700,1500],ads:[400,900],free:[200,400]},
+  {month:"Month 11",pgv:"45,000–65,000",affiliate:[800,1700],ads:[500,1200],free:[250,500]},
+  {month:"Month 12",pgv:"50,000–75,000",affiliate:[900,2000],ads:[600,1500],free:[300,600]},
+];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let state = {tasks:[], checklist:[], phases:[], actualRevenue:[]};
+
+function loadState(){
+  try{
+    const s = localStorage.getItem('calcsite_pm_v2');
+    if(s) state = JSON.parse(s);
+    else resetData(true);
+  }catch(e){ resetData(true); }
+}
+
+function saveState(){
+  localStorage.setItem('calcsite_pm_v2', JSON.stringify(state));
+}
+
+function resetData(silent=false){
+  state = {
+    tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+    checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+    phases: JSON.parse(JSON.stringify(DEFAULT_PHASES)),
+    actualRevenue: []
+  };
+  saveState();
+  if(!silent){ renderAll(); showToast("Reset to default roadmap data"); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+let currentView = 'dashboard';
+function navigate(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelector(`[data-view="${view}"]`).classList.add('active');
+  currentView = view;
+  closeSidebar();
+  renderView(view);
+}
+
+function renderView(v){
+  if(v==='dashboard') renderDashboard();
+  else if(v==='roadmap') renderRoadmap();
+  else if(v==='kanban') renderKanban();
+  else if(v==='checklist') renderChecklist();
+  else if(v==='revenue') renderRevenue();
+}
+
+function renderAll(){ renderView(currentView); }
+
+document.querySelectorAll('.nav-item[data-view]').forEach(btn=>{
+  btn.addEventListener('click',()=>navigate(btn.dataset.view));
+});
+
+// Sidebar mobile
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').classList.remove('open');
+}
+document.getElementById('menu-toggle').addEventListener('click',()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-backdrop').classList.toggle('open');
+});
+document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebar);
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderDashboard(){
+  const tasks = state.tasks;
+  const done = tasks.filter(t=>t.status==='done').length;
+  const inprog = tasks.filter(t=>t.status==='doing').length;
+  const blocked = tasks.filter(t=>t.status==='blocked').length;
+  const checkDone = state.checklist.filter(c=>c.done).length;
+  const checkTotal = state.checklist.length;
+  const pct = Math.round(done/tasks.length*100);
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card accent-teal">
+      <div class="stat-label">Total Tasks</div>
+      <div class="stat-value">${tasks.length}</div>
+      <div class="stat-sub">${done} completed (${pct}%)</div>
+    </div>
+    <div class="stat-card accent-amber">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-value">${inprog}</div>
+      <div class="stat-sub">${blocked} blocked</div>
+    </div>
+    <div class="stat-card accent-green">
+      <div class="stat-label">Launch Checklist</div>
+      <div class="stat-value">${checkDone}/${checkTotal}</div>
+      <div class="stat-sub">${checkTotal-checkDone} remaining</div>
+    </div>
+    <div class="stat-card accent-coral">
+      <div class="stat-label">Year 1 Target</div>
+      <div class="stat-value">$10K</div>
+      <div class="stat-sub">Base case: $6K–$8K</div>
+    </div>
+  `;
+
+  // Phase progress
+  const phases = ['phase1','phase2','phase3','phase4'];
+  const phaseNames = ['Foundation (Mo. 1–2)','Growth (Mo. 3–5)','Monetization (Mo. 6–9)','Scale (Mo. 10–12)'];
+  const phaseColors = ['#5B4FCF','#9333EA','#C2410C','#166534'];
+  let phaseHtml = '';
+  phases.forEach((p,i)=>{
+    const pt = tasks.filter(t=>t.phase===p);
+    const pd = pt.filter(t=>t.status==='done').length;
+    const pp = pt.length ? Math.round(pd/pt.length*100) : 0;
+    phaseHtml += `<div class="mb-sm">
+      <div class="flex items-center gap-sm mb-sm" style="font-size:.82rem">
+        <span style="font-weight:600;color:var(--text-primary)">${phaseNames[i]}</span>
+        <span class="ml-auto text-muted">${pd}/${pt.length}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pp}%;background:${phaseColors[i]}"></div></div>
+    </div>`;
+  });
+  document.getElementById('phase-progress-list').innerHTML = phaseHtml;
+
+  // Recent tasks (last 5 updated / created)
+  const recent = tasks.slice(-6).reverse();
+  let recentHtml = '';
+  recent.forEach(t=>{
+    recentHtml += `<div class="flex items-center gap-sm" style="padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.82rem">
+      <span style="flex:1;color:var(--text-primary);font-weight:500;line-height:1.4">${t.title}</span>
+      <span class="badge badge-${t.status}">${statusLabel(t.status)}</span>
+    </div>`;
+  });
+  document.getElementById('recent-tasks').innerHTML = recentHtml || '<p class="text-muted text-sm">No tasks yet.</p>';
+
+  // Mini revenue forecast
+  let revHtml = '<div style="display:flex;flex-direction:column;gap:.35rem">';
+  REVENUE_FORECAST.forEach((m,i)=>{
+    const midLo = m.affiliate[0]+m.ads[0]+m.free[0];
+    const midHi = m.affiliate[1]+m.ads[1]+m.free[1];
+    const maxVal = 4100;
+    const barW = Math.round((midHi/maxVal)*100);
+    revHtml += `<div class="flex items-center gap-sm" style="font-size:.78rem">
+      <span style="min-width:52px;color:var(--text-muted);font-weight:500">Mo. ${i+1}</span>
+      <div style="flex:1;height:8px;background:var(--border);border-radius:999px;overflow:hidden">
+        <div style="width:${barW}%;height:100%;background:var(--teal);opacity:.7;border-radius:999px"></div>
+      </div>
+      <span style="min-width:80px;text-align:right;color:var(--text-secondary);font-weight:500">$${midLo.toLocaleString()}–$${midHi.toLocaleString()}</span>
+    </div>`;
+  });
+  revHtml += '</div>';
+  document.getElementById('mini-revenue').innerHTML = revHtml;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ROADMAP
+// ═══════════════════════════════════════════════════════════════
+function renderRoadmap(){
+  const grid = document.getElementById('phases-grid');
+  grid.innerHTML = '';
+  state.phases.forEach(ph=>{
+    const tasks = state.tasks.filter(t=>t.phase===ph.id);
+    const done = tasks.filter(t=>t.status==='done').length;
+    const pct = tasks.length ? Math.round(done/tasks.length*100) : 0;
+    const card = document.createElement('div');
+    card.className = 'phase-card';
+    card.innerHTML = `
+      <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-dot" style="background:${ph.color}"></div>
+        <div>
+          <div class="phase-name">Phase ${ph.id.replace('phase','')} — ${ph.name}</div>
+          <div class="phase-months">${ph.months}</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;margin-right:.75rem">
+          <div style="font-size:.75rem;font-weight:600;color:var(--text-muted)">${done}/${tasks.length} tasks</div>
+          <div class="progress-bar" style="width:80px;margin-top:.3rem"><div class="progress-fill" style="width:${pct}%;background:${ph.color}"></div></div>
+        </div>
+        <svg class="phase-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="phase-body">
+        <p style="font-size:.85rem;color:var(--text-secondary);margin-top:.85rem;line-height:1.6">${ph.description}</p>
+        <div class="phase-weeks">
+          ${ph.weeks.map(w=>`<div class="week-item"><span class="week-label">${w.label}</span><span class="week-text">${w.text}</span></div>`).join('')}
+        </div>
+        <div class="kpi-bar">
+          <div class="kpi-label">KPI Target</div>
+          <div class="kpi-text">${ph.kpi}</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function togglePhase(header){
+  header.closest('.phase-card').classList.toggle('expanded');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// KANBAN
+// ═══════════════════════════════════════════════════════════════
+let kanbanFilter = 'all';
+let kanbanSearch = '';
+
+function renderKanban(){
+  const cols = [
+    {status:'todo',label:'To Do',color:'#5B4FCF'},
+    {status:'doing',label:'In Progress',color:'#E8A838'},
+    {status:'blocked',label:'Blocked',color:'#E05A3A'},
+    {status:'done',label:'Done',color:'#2E9E6B'},
+  ];
+  let tasks = state.tasks;
+  if(kanbanFilter!=='all') tasks = tasks.filter(t=>t.phase===kanbanFilter);
+  if(kanbanSearch) tasks = tasks.filter(t=>t.title.toLowerCase().includes(kanbanSearch.toLowerCase()));
+
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = '';
+  cols.forEach(col=>{
+    const colTasks = tasks.filter(t=>t.status===col.status);
+    const div = document.createElement('div');
+    div.className = 'kanban-col';
+    div.dataset.status = col.status;
+    div.innerHTML = `
+      <div class="kanban-col-header">
+        <div style="width:10px;height:10px;border-radius:50%;background:${col.color};flex-shrink:0"></div>
+        <span class="kanban-col-title">${col.label}</span>
+        <span class="kanban-col-count">${colTasks.length}</span>
+      </div>
+      ${colTasks.map(t=>`
+        <div class="task-card" onclick="openTask('${t.id}')">
+          <div class="task-card-title">${t.title}</div>
+          <div class="task-card-meta">
+            <span class="badge badge-${t.phase}">${phaseLabel(t.phase)}</span>
+            <span class="pill priority-${t.priority}" style="font-size:.7rem">${t.priority.toUpperCase()}</span>
+            ${t.due?`<span class="text-xs text-muted ml-auto">${t.due}</span>`:''}
+          </div>
+        </div>
+      `).join('')}
+      <button class="add-task-btn" onclick="openAddTask('${col.status}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add task
+      </button>
+    `;
+    board.appendChild(div);
+  });
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    kanbanFilter = btn.dataset.filter;
+    renderKanban();
+  });
+});
+document.getElementById('kanban-search').addEventListener('input',e=>{
+  kanbanSearch = e.target.value;
+  renderKanban();
+});
+
+// ═══════════════════════════════════════════════════════════════
+// TASK MODAL
+// ═══════════════════════════════════════════════════════════════
+let editingTaskId = null;
+
+function openTask(id){
+  const t = state.tasks.find(t=>t.id===id);
+  if(!t) return;
+  editingTaskId = id;
+  document.getElementById('modal-task-title').textContent = t.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-section">
+      <div class="modal-label">Status</div>
+      <select class="form-select" id="edit-status" onchange="updateTaskField('${id}','status',this.value)">
+        <option value="todo" ${t.status==='todo'?'selected':''}>To Do</option>
+        <option value="doing" ${t.status==='doing'?'selected':''}>In Progress</option>
+        <option value="done" ${t.status==='done'?'selected':''}>Done</option>
+        <option value="blocked" ${t.status==='blocked'?'selected':''}>Blocked</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+      <div class="modal-section">
+        <div class="modal-label">Phase</div>
+        <select class="form-select" onchange="updateTaskField('${id}','phase',this.value)">
+          <option value="phase1" ${t.phase==='phase1'?'selected':''}>Phase 1 — Foundation</option>
+          <option value="phase2" ${t.phase==='phase2'?'selected':''}>Phase 2 — Growth</option>
+          <option value="phase3" ${t.phase==='phase3'?'selected':''}>Phase 3 — Monetization</option>
+          <option value="phase4" ${t.phase==='phase4'?'selected':''}>Phase 4 — Scale</option>
+        </select>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">Priority</div>
+        <select class="form-select" onchange="updateTaskField('${id}','priority',this.value)">
+          <option value="high" ${t.priority==='high'?'selected':''}>High</option>
+          <option value="med" ${t.priority==='med'?'selected':''}>Medium</option>
+          <option value="low" ${t.priority==='low'?'selected':''}>Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">Due Date</div>
+      <input type="date" class="form-input" value="${t.due||''}" onchange="updateTaskField('${id}','due',this.value)">
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">Description</div>
+      <textarea class="form-input" id="edit-desc" style="min-height:100px" onblur="updateTaskField('${id}','desc',this.value)">${t.desc||''}</textarea>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-danger" onclick="deleteTask('${id}')">Delete Task</button>
+    <button class="btn btn-ghost" onclick="closeModal()" style="margin-left:auto">Close</button>
+  `;
+  document.getElementById('task-modal').classList.remove('hidden');
+}
+
+function updateTaskField(id, field, value){
+  const t = state.tasks.find(t=>t.id===id);
+  if(t){ t[field]=value; saveState(); renderKanban(); renderDashboard(); }
+}
+
+function deleteTask(id){
+  if(!confirm('Delete this task?')) return;
+  state.tasks = state.tasks.filter(t=>t.id!==id);
+  saveState(); closeModal(); renderKanban(); renderDashboard();
+  showToast('Task deleted');
+}
+
+function closeModal(){
+  document.getElementById('task-modal').classList.add('hidden');
+  editingTaskId = null;
+}
+
+function openAddTask(status='todo'){
+  document.getElementById('new-task-status').value = status;
+  document.getElementById('new-task-title').value = '';
+  document.getElementById('new-task-desc').value = '';
+  document.getElementById('new-task-due').value = '';
+  document.getElementById('add-task-modal').classList.remove('hidden');
+}
+
+function closeAddModal(){
+  document.getElementById('add-task-modal').classList.add('hidden');
+}
+
+function saveNewTask(){
+  const title = document.getElementById('new-task-title').value.trim();
+  if(!title){ showToast('Title is required'); return; }
+  const task = {
+    id:'t'+Date.now(),
+    title,
+    desc: document.getElementById('new-task-desc').value.trim(),
+    phase: document.getElementById('new-task-phase').value,
+    priority: document.getElementById('new-task-priority').value,
+    status: document.getElementById('new-task-status').value,
+    due: document.getElementById('new-task-due').value,
+  };
+  state.tasks.push(task);
+  saveState(); closeAddModal(); renderKanban(); renderDashboard();
+  showToast('Task added');
+}
+
+// Close modals on overlay click
+document.getElementById('task-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('add-task-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeAddModal();});
+
+// ═══════════════════════════════════════════════════════════════
+// CHECKLIST
+// ═══════════════════════════════════════════════════════════════
+function renderChecklist(){
+  const groups = {};
+  state.checklist.forEach(c=>{
+    if(!groups[c.group]) groups[c.group]=[];
+    groups[c.group].push(c);
+  });
+  let html = '';
+  for(const [grp,items] of Object.entries(groups)){
+    const done = items.filter(i=>i.done).length;
+    html += `<div class="card mb-md">
+      <div class="flex items-center gap-sm mb-md">
+        <span style="font-weight:600;font-size:.9rem">${grp}</span>
+        <span class="badge badge-${done===items.length?'done':'todo'}" style="margin-left:auto">${done}/${items.length}</span>
+      </div>
+      <div class="checklist">
+        ${items.map(c=>`
+          <label class="check-item ${c.done?'checked':''}" for="chk-${c.id}">
+            <input type="checkbox" id="chk-${c.id}" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)">
+            <span>${c.text}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+  document.getElementById('checklist-container').innerHTML = html;
+}
+
+function toggleCheck(id, checked){
+  const c = state.checklist.find(c=>c.id===id);
+  if(c){ c.done=checked; saveState(); renderChecklist(); renderDashboard(); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REVENUE
+// ═══════════════════════════════════════════════════════════════
+function renderRevenue(){
+  // Fill month select
+  const sel = document.getElementById('rev-month-sel');
+  sel.innerHTML = REVENUE_FORECAST.map((m,i)=>`<option value="${i}">${m.month}</option>`).join('');
+
+  // Stats
+  const totalActual = state.actualRevenue.reduce((s,r)=>s+Number(r.amount),0);
+  const annualMid = REVENUE_FORECAST.reduce((s,m)=>s+(m.affiliate[0]+m.affiliate[1])/2+(m.ads[0]+m.ads[1])/2+(m.free[0]+m.free[1])/2,0);
+  document.getElementById('rev-stats-grid').innerHTML = `
+    <div class="stat-card accent-teal"><div class="stat-label">Actual Revenue Logged</div><div class="stat-value">$${totalActual.toLocaleString()}</div><div class="stat-sub">All time</div></div>
+    <div class="stat-card accent-amber"><div class="stat-label">Year 1 Forecast (Mid)</div><div class="stat-value">$${Math.round(annualMid).toLocaleString()}</div><div class="stat-sub">Conservative: ~$5,500</div></div>
+    <div class="stat-card accent-green"><div class="stat-label">Year 1 Target</div><div class="stat-value">$10,000</div><div class="stat-sub">Optimistic scenario</div></div>
+  `;
+
+  // Table
+  let html = '';
+  REVENUE_FORECAST.forEach((m,i)=>{
+    const lo = m.affiliate[0]+m.ads[0]+m.free[0];
+    const hi = m.affiliate[1]+m.ads[1]+m.free[1];
+    const actual = state.actualRevenue.filter(r=>r.monthIdx===i).reduce((s,r)=>s+Number(r.amount),0);
+    const maxBar = 4100;
+    const barW = Math.round((hi/maxBar)*100);
+    html += `<div class="month-row">
+      <span class="month-name">${m.month}</span>
+      <span class="month-pgv">${m.pgv} pv</span>
+      <div class="month-bar-wrap">
+        <div style="height:6px;background:var(--border);border-radius:999px;overflow:hidden">
+          <div style="width:${barW}%;height:100%;background:var(--teal);opacity:.6;border-radius:999px"></div>
+        </div>
+      </div>
+      <span style="font-size:.78rem;color:var(--text-muted);min-width:120px;text-align:right">$${lo}–$${hi.toLocaleString()}</span>
+      ${actual>0?`<span class="month-rev">$${actual.toFixed(0)} actual</span>`:''}
+    </div>`;
+  });
+  document.getElementById('revenue-table').innerHTML = html;
+
+  // Actual log
+  if(state.actualRevenue.length===0){
+    document.getElementById('actual-log').innerHTML = '<p class="text-muted text-sm">No revenue logged yet.</p>';
+  } else {
+    let logHtml = '';
+    [...state.actualRevenue].reverse().forEach((r,i)=>{
+      logHtml += `<div class="flex items-center gap-md" style="padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem">
+        <span style="font-weight:500">${REVENUE_FORECAST[r.monthIdx].month}</span>
+        <span class="badge badge-phase2">${r.source}</span>
+        <span class="ml-auto" style="font-weight:600;color:var(--teal)">$${Number(r.amount).toFixed(2)}</span>
+        <button onclick="deleteRevenue(${state.actualRevenue.length-1-i})" style="color:var(--text-muted);font-size:1.1rem;padding:.1rem .3rem;line-height:1;background:none;border:none;cursor:pointer">×</button>
+      </div>`;
+    });
+    document.getElementById('actual-log').innerHTML = logHtml;
+  }
+}
+
+function logRevenue(){
+  const monthIdx = parseInt(document.getElementById('rev-month-sel').value);
+  const source = document.getElementById('rev-source-sel').value;
+  const amount = parseFloat(document.getElementById('rev-amount').value);
+  if(!amount || amount<=0){ showToast('Enter a valid amount'); return; }
+  state.actualRevenue.push({monthIdx, source, amount});
+  document.getElementById('rev-amount').value = '';
+  saveState(); renderRevenue();
+  showToast(`$${amount.toFixed(2)} logged for ${REVENUE_FORECAST[monthIdx].month}`);
+}
+
+function deleteRevenue(idx){
+  state.actualRevenue.splice(idx,1);
+  saveState(); renderRevenue();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+function statusLabel(s){ return {todo:'To Do',doing:'In Progress',done:'Done',blocked:'Blocked'}[s]||s; }
+function phaseLabel(p){ return {phase1:'P1',phase2:'P2',phase3:'P3',phase4:'P4'}[p]||p; }
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════
+function exportData(){
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'calcsite_pm_backup.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Backup downloaded');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PWA INSTALL
+// ═══════════════════════════════════════════════════════════════
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').classList.remove('hidden');
+});
+document.getElementById('install-yes-btn').addEventListener('click',async()=>{
+  if(deferredPrompt){ deferredPrompt.prompt(); const {outcome} = await deferredPrompt.userChoice;
+    if(outcome==='accepted') showToast('App installed!');
+    deferredPrompt=null; }
+  document.getElementById('install-banner').classList.add('hidden');
+});
+document.getElementById('install-no-btn').addEventListener('click',()=>{
+  document.getElementById('install-banner').classList.add('hidden');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// SERVICE WORKER REGISTRATION
+// ═══════════════════════════════════════════════════════════════
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+loadState();
+renderDashboard();
+</script>
+</body>
+</html>
